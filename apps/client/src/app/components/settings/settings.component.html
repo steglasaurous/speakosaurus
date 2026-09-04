@@ -168,7 +168,7 @@
                               [checked]="getSettingValue(setting) === 'true'"
                               (change)="onSettingChange(setting, $any($event.target).checked)"
                               >
-                            <span>Enabled</span>
+                            <span>{{ getSettingValue(setting) === 'true' ? 'Enabled' : 'Disabled' }}</span>
                           </label>
                         </div>
                       }
