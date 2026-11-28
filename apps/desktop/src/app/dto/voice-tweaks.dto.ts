@@ -28,6 +28,18 @@ export class VoiceTweaksDto {
   @ApiPropertyOptional({ description: 'ElevenLabs speaker boost', example: true })
   elevenLabsUseSpeakerBoost?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'ElevenLabs model ID override. Empty uses the global default model.',
+    example: 'eleven_v4',
+  })
+  elevenLabsModel?: string;
+
+  @ApiPropertyOptional({
+    description: 'ElevenLabs clone strength (0–1). Eleven v4 professional voice clones only.',
+    example: 0,
+  })
+  elevenLabsCloneStrength?: number;
+
   @ApiPropertyOptional({ description: 'Piper noise scale / expressiveness', example: 0.667 })
   piperNoiseScale?: number;
 }

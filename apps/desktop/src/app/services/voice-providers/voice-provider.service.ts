@@ -318,13 +318,14 @@ export class VoiceProviderService implements OnModuleInit {
 
         const apiKeySetting = await this.settingsService.getSetting(Setting.ELEVENLABS_API_KEY);
         const apiKey = apiKeySetting?.value;
+        const modelSetting = await this.settingsService.getSetting(Setting.ELEVENLABS_MODEL);
 
         if (apiKey && apiKey.trim() !== '') {
             try {
                 const elevenLabsClient = new ElevenLabsClient({
                     apiKey: apiKey,
                 });
-                const elevenLabsProvider = new ElevenLabsVoiceProvider(elevenLabsClient);
+                const elevenLabsProvider = new ElevenLabsVoiceProvider(elevenLabsClient, modelSetting?.value);
                 this.voiceProviders.push(elevenLabsProvider);
                 this.logger.log('ElevenLabs provider added');
                 this.invalidateVoiceCache();

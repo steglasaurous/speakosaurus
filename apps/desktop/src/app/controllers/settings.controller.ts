@@ -145,6 +145,7 @@ export class SettingsController {
     switch (name) {
       case Setting.ELEVENLABS_API_KEY:
       case Setting.ELEVENLABS_ENABLED:
+      case Setting.ELEVENLABS_MODEL:
         await this.voiceProviderService.updateElevenLabsProvider();
         break;
       case Setting.TTS_MONSTER_API_KEY:

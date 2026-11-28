@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   DEFAULT_VOICE_TWEAKS,
+  ELEVENLABS_MODEL_OPTIONS,
   VoiceTweakSettings,
 } from '../../services/voices.service';
 
@@ -19,8 +20,15 @@ export class VoiceTweaksComponent {
   @Input() tweaks: VoiceTweakSettings = { ...DEFAULT_VOICE_TWEAKS };
   @Output() tweaksChange = new EventEmitter<VoiceTweakSettings>();
 
+  readonly elevenLabsModelOptions = ELEVENLABS_MODEL_OPTIONS;
+
   get showSpeed(): boolean {
-    return this.providerName != null && this.providerName !== 'ttsMonster' && this.providerName !== 'ttsMonsterUnofficial';
+    return (
+      this.providerName != null &&
+      this.providerName !== 'ttsMonster' &&
+      this.providerName !== 'ttsMonsterUnofficial' &&
+      !this.isElevenLabsV4
+    );
   }
 
   get showPitch(): boolean {
@@ -41,6 +49,10 @@ export class VoiceTweaksComponent {
 
   get showElevenLabs(): boolean {
     return this.providerName === 'elevenlabs';
+  }
+
+  get isElevenLabsV4(): boolean {
+    return this.showElevenLabs && this.tweaks.elevenLabsModel === 'eleven_v4';
   }
 
   get showPiper(): boolean {

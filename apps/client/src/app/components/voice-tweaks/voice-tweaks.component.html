@@ -93,6 +93,18 @@
 
   @if (showElevenLabs) {
     <label class="control">
+      <span class="control-head">Model</span>
+      <select
+        [ngModel]="tweaks.elevenLabsModel ?? ''"
+        (ngModelChange)="patch({ elevenLabsModel: $event })"
+      >
+        <option value="">Use global default</option>
+        @for (model of elevenLabsModelOptions; track model.id) {
+          <option [value]="model.id">{{ model.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="control">
       <span class="control-head">
         Stability
         <span class="control-value">{{ formatFixed(tweaks.elevenLabsStability, 0.5) }}</span>
@@ -120,28 +132,46 @@
         (ngModelChange)="patchNumber('elevenLabsSimilarityBoost', $event)"
       >
     </label>
-    <label class="control">
-      <span class="control-head">
-        Style exaggeration
-        <span class="control-value">{{ formatFixed(tweaks.elevenLabsStyle, 0) }}</span>
-      </span>
-      <input
-        type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        [ngModel]="tweaks.elevenLabsStyle ?? 0"
-        (ngModelChange)="patchNumber('elevenLabsStyle', $event)"
-      >
-    </label>
-    <label class="check-row">
-      <input
-        type="checkbox"
-        [ngModel]="tweaks.elevenLabsUseSpeakerBoost ?? true"
-        (ngModelChange)="patch({ elevenLabsUseSpeakerBoost: $event })"
-      >
-      Speaker boost
-    </label>
+    @if (isElevenLabsV4) {
+      <label class="control">
+        <span class="control-head">
+          Clone strength
+          <span class="control-value">{{ formatFixed(tweaks.elevenLabsCloneStrength, 0) }}</span>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          [ngModel]="tweaks.elevenLabsCloneStrength ?? 0"
+          (ngModelChange)="patchNumber('elevenLabsCloneStrength', $event)"
+        >
+      </label>
+      <p class="hint">Clone strength only affects professional voice clones. Speed, style and speaker boost aren't available on Eleven v4.</p>
+    } @else {
+      <label class="control">
+        <span class="control-head">
+          Style exaggeration
+          <span class="control-value">{{ formatFixed(tweaks.elevenLabsStyle, 0) }}</span>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          [ngModel]="tweaks.elevenLabsStyle ?? 0"
+          (ngModelChange)="patchNumber('elevenLabsStyle', $event)"
+        >
+      </label>
+      <label class="check-row">
+        <input
+          type="checkbox"
+          [ngModel]="tweaks.elevenLabsUseSpeakerBoost ?? true"
+          (ngModelChange)="patch({ elevenLabsUseSpeakerBoost: $event })"
+        >
+        Speaker boost
+      </label>
+    }
   }
 
   @if (showPiper) {

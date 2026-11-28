@@ -14,8 +14,23 @@ export interface VoiceTweakSettings {
   elevenLabsSimilarityBoost?: number;
   elevenLabsStyle?: number;
   elevenLabsUseSpeakerBoost?: boolean;
+  elevenLabsModel?: string;
+  elevenLabsCloneStrength?: number;
   piperNoiseScale?: number;
 }
+
+export interface ElevenLabsModelOption {
+  id: string;
+  label: string;
+}
+
+/** Mirrors ELEVENLABS_MODELS in the desktop ElevenLabs provider. */
+export const ELEVENLABS_MODEL_OPTIONS: ElevenLabsModelOption[] = [
+  { id: 'eleven_multilingual_v2', label: 'Multilingual v2' },
+  { id: 'eleven_flash_v2_5', label: 'Flash v2.5' },
+  { id: 'eleven_v3', label: 'Eleven v3' },
+  { id: 'eleven_v4', label: 'Eleven v4' },
+];
 
 export const DEFAULT_VOICE_TWEAKS: VoiceTweakSettings = {
   speed: 1,
@@ -27,6 +42,8 @@ export const DEFAULT_VOICE_TWEAKS: VoiceTweakSettings = {
   elevenLabsSimilarityBoost: 0.75,
   elevenLabsStyle: 0,
   elevenLabsUseSpeakerBoost: true,
+  elevenLabsModel: '',
+  elevenLabsCloneStrength: 0,
   piperNoiseScale: 0.667,
 };
 
