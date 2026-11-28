@@ -98,7 +98,7 @@
         [ngModel]="tweaks.elevenLabsModel ?? ''"
         (ngModelChange)="patch({ elevenLabsModel: $event })"
       >
-        <option value="">Use global default</option>
+        <option value="">Use global default ({{ defaultElevenLabsModelLabel }})</option>
         @for (model of elevenLabsModelOptions; track model.id) {
           <option [value]="model.id">{{ model.label }}</option>
         }
