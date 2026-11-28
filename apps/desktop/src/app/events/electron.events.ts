@@ -53,19 +53,3 @@ ipcMain.handle('open-logs-folder', async () => {
     return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 });
-
-// Open the app logs folder in the OS file manager (Explorer, Nautilus, etc.)
-ipcMain.handle('open-logs-folder', async () => {
-  try {
-    const logsDir = join(app.getPath('userData'), 'logs');
-    mkdirSync(logsDir, { recursive: true });
-    const errorMessage = await shell.openPath(logsDir);
-    if (errorMessage) {
-      return { success: false, error: errorMessage };
-    }
-    return { success: true };
-  } catch (error) {
-    console.error('Error opening logs folder:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-  }
-});

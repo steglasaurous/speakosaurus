@@ -171,5 +171,19 @@
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.40.0",
     "webpack-cli": "^5.1.4"
+  },
+  "allowScripts": {
+    "electron@34.5.8": true,
+    "better-sqlite3@12.5.0": true,
+    "better-sqlite3@11.10.0": true,
+    "esbuild@0.25.5": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.28.1": true,
+    "esbuild@0.18.20": true,
+    "electron-winstaller@5.4.0": true,
+    "@parcel/watcher@2.5.1": true,
+    "lmdb@3.5.1": true,
+    "msgpackr-extract@3.0.4": true,
+    "@swc/core@1.16.1": true
   }
 }
