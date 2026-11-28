@@ -13,6 +13,10 @@ export interface VoiceTweakSettings {
   elevenLabsSimilarityBoost?: number;
   elevenLabsStyle?: number;
   elevenLabsUseSpeakerBoost?: boolean;
+  /** ElevenLabs model ID. Empty or unset uses the global default model. */
+  elevenLabsModel?: string;
+  /** ElevenLabs clone strength (0–1). Eleven v4 professional voice clones only. */
+  elevenLabsCloneStrength?: number;
   /** Piper noise_scale (expressiveness). */
   piperNoiseScale?: number;
 }

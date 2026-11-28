@@ -1,10 +1,15 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
   DEFAULT_VOICE_TWEAKS,
+  ELEVENLABS_MODEL_OPTIONS,
   VoiceTweakSettings,
 } from '../../services/voices.service';
+import { SettingsService } from '../../services/settings.service';
+
+const ELEVENLABS_MODEL_SETTING = 'elevenLabsModel';
+const ELEVENLABS_FALLBACK_MODEL = 'eleven_multilingual_v2';
 
 @Component({
   selector: 'app-voice-tweaks',
@@ -13,14 +18,43 @@ import {
   templateUrl: './voice-tweaks.component.html',
   styleUrl: './voice-tweaks.component.scss',
 })
-export class VoiceTweaksComponent {
+export class VoiceTweaksComponent implements OnInit {
+  private settingsService = inject(SettingsService);
+
   @Input() providerName: string | null = null;
   @Input() supportedStyles: string[] = [];
   @Input() tweaks: VoiceTweakSettings = { ...DEFAULT_VOICE_TWEAKS };
   @Output() tweaksChange = new EventEmitter<VoiceTweakSettings>();
 
+  readonly elevenLabsModelOptions = ELEVENLABS_MODEL_OPTIONS;
+  defaultElevenLabsModel = ELEVENLABS_FALLBACK_MODEL;
+
+  ngOnInit(): void {
+    this.settingsService.getSetting(ELEVENLABS_MODEL_SETTING).subscribe({
+      next: (setting) => {
+        this.defaultElevenLabsModel = setting.value || setting.default || ELEVENLABS_FALLBACK_MODEL;
+      },
+    });
+  }
+
+  get effectiveElevenLabsModel(): string {
+    return this.tweaks.elevenLabsModel || this.defaultElevenLabsModel;
+  }
+
+  get defaultElevenLabsModelLabel(): string {
+    return (
+      this.elevenLabsModelOptions.find((model) => model.id === this.defaultElevenLabsModel)?.label ??
+      this.defaultElevenLabsModel
+    );
+  }
+
   get showSpeed(): boolean {
-    return this.providerName != null && this.providerName !== 'ttsMonster' && this.providerName !== 'ttsMonsterUnofficial';
+    return (
+      this.providerName != null &&
+      this.providerName !== 'ttsMonster' &&
+      this.providerName !== 'ttsMonsterUnofficial' &&
+      !this.isElevenLabsV4
+    );
   }
 
   get showPitch(): boolean {
@@ -41,6 +75,10 @@ export class VoiceTweaksComponent {
 
   get showElevenLabs(): boolean {
     return this.providerName === 'elevenlabs';
+  }
+
+  get isElevenLabsV4(): boolean {
+    return this.showElevenLabs && this.effectiveElevenLabsModel === 'eleven_v4';
   }
 
   get showPiper(): boolean {

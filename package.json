@@ -1,6 +1,6 @@
 {
   "name": "@speakosaurus/source",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "author": {
     "name": "steglasaurous",
     "email": "me@steglasaurous.com",
@@ -96,7 +96,7 @@
     "@angular/platform-browser": "~21.2.0",
     "@angular/platform-browser-dynamic": "~21.2.0",
     "@angular/router": "~21.2.0",
-    "@elevenlabs/elevenlabs-js": "^2.28.0",
+    "@elevenlabs/elevenlabs-js": "^2.80.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
@@ -171,5 +171,19 @@
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.40.0",
     "webpack-cli": "^5.1.4"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.5": true,
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.5.1": true,
+    "@swc/core@1.16.1": true,
+    "better-sqlite3@12.5.0": true,
+    "better-sqlite3@11.10.0": true,
+    "electron@34.5.8": true,
+    "lmdb@3.5.1": true,
+    "msgpackr-extract@3.0.4": true,
+    "nx@22.7.9": true
   }
 }

@@ -3,6 +3,10 @@ import { DrizzleService } from 'nestjs-drizzle/sqlite';
 import * as schema from '../database/schema';
 import { SettingDto } from '../dto/setting.dto';
 import { eq } from 'drizzle-orm';
+import {
+  DEFAULT_ELEVENLABS_MODEL_ID,
+  ELEVENLABS_MODELS,
+} from './voice-providers/providers/elevenlabs-models';
 
 // The enums are so that code calling the setting service can use them (vs just arbitrary strings prone to error)
 // When defining a new setting, make sure to add it to this enum AND the settingDefinition.
@@ -21,6 +25,7 @@ export enum Setting {
   STREAMERBOT_WEBSOCKET_URL = 'streamerbotWebsocketUrl',
   ELEVENLABS_ENABLED = 'elevenLabsEnabled',
   ELEVENLABS_API_KEY = 'elevenLabsApiKey',
+  ELEVENLABS_MODEL = 'elevenLabsModel',
   TTS_MONSTER_ENABLED = 'ttsMonsterEnabled',
   TTS_MONSTER_API_KEY = 'ttsMonsterApiKey',
   TWITCH_CLIENT_ID = 'twitchClientId',
@@ -278,6 +283,17 @@ export class SettingsService {
       description: 'The API key for the elevenlabs API',
       type: SettingType.STRING,
       sensitive: true,
+    },
+    {
+      name: Setting.ELEVENLABS_MODEL,
+      displayName: 'Default Model',
+      group: SettingGroup.TTS_PROVIDERS,
+      subGroup: 'ElevenLabs',
+      description: 'The ElevenLabs model used for voices that do not override it in their voice controls',
+      type: SettingType.ENUM,
+      default: DEFAULT_ELEVENLABS_MODEL_ID,
+      options: ELEVENLABS_MODELS.map((model) => model.id),
+      optionDescriptions: Object.fromEntries(ELEVENLABS_MODELS.map((model) => [model.id, model.label])),
     },
     {
       name: Setting.TTS_MONSTER_ENABLED,
