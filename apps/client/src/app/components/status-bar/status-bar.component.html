@@ -15,6 +15,33 @@
     <span class="status-value">{{ status.audioQueueSize }}</span>
   </div>
 
+  @if (noiseGate.enabled()) {
+    <div class="status-item noise-gate-monitor" [class.blocking]="noiseGate.blocking()">
+      <span class="status-label">Mic:</span>
+      @if (noiseGate.error()) {
+        <span class="noise-gate-error" [title]="noiseGate.error()!">Mic error</span>
+      } @else {
+        <div class="noise-gate-meter" aria-hidden="true">
+          <div
+            class="noise-gate-meter-fill"
+            [class.over-threshold]="noiseGate.level() > noiseGate.threshold()"
+            [style.width.%]="noiseGate.level()"
+            ></div>
+          <div
+            class="noise-gate-meter-threshold"
+            [style.left.%]="noiseGate.threshold()"
+            ></div>
+        </div>
+        <span
+          class="noise-gate-state"
+          [class.blocking]="noiseGate.blocking()"
+          >
+          {{ noiseGate.blocking() ? 'Blocking' : 'Open' }}
+        </span>
+      }
+    </div>
+  }
+
   <div class="right-controls">
     <button
       class="pause-resume-button"

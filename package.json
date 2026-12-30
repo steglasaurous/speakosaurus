@@ -45,6 +45,11 @@
     "win": {
       "signAndEditExecutable": false
     },
+    "mac": {
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Speakosaurus uses the microphone to delay TTS playback while you are speaking."
+      }
+    },
     "toolsets": {
       "appimage": "1.0.3"
     },
@@ -184,6 +189,14 @@
     "electron@34.5.8": true,
     "lmdb@3.5.1": true,
     "msgpackr-extract@3.0.4": true,
-    "nx@22.7.9": true
+    "nx@22.7.9": true,
+    "@nestjs/core@11.1.11": true,
+    "@scarf/scarf@1.4.0": true,
+    "bufferutil@4.1.0": true,
+    "electron-winstaller@5.4.0": true,
+    "fsevents@2.3.3": true,
+    "fsevents@2.3.2": true,
+    "less@4.5.1": true,
+    "unrs-resolver@1.11.1": true
   }
 }
