@@ -1,7 +1,8 @@
 .status-bar {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
   padding: 0.75rem 1rem;
   background-color: #1a1a1a;
   border-bottom: 1px solid #333;
@@ -70,6 +71,57 @@
     border-color: #4a9eff;
     box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
   }
+}
+
+.noise-gate-monitor {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.noise-gate-meter {
+  position: relative;
+  width: 72px;
+  height: 8px;
+  background: #3f3f46;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.noise-gate-meter-fill {
+  height: 100%;
+  width: 0;
+  background: #22c55e;
+  transition: width 0.05s linear;
+}
+
+.noise-gate-meter-fill.over-threshold {
+  background: #f59e0b;
+}
+
+.noise-gate-meter-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+}
+
+.noise-gate-state {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #86efac;
+}
+
+.noise-gate-state.blocking {
+  color: #fbbf24;
+}
+
+.noise-gate-error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fca5a5;
 }
 
 .right-controls {

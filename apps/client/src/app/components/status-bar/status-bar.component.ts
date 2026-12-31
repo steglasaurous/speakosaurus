@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { API_URL } from '../../constants';
 import { StatusService, Status } from '../../services/status.service';
 import { SettingsService } from '../../services/settings.service';
+import { NoiseGateService } from '../../services/noise-gate.service';
 
 @Component({
   selector: 'app-status-bar',
@@ -30,6 +31,7 @@ export class StatusBarComponent implements OnInit, OnDestroy {
   private modeChangeSubscription?: Subscription;
   private statusService = inject(StatusService);
   private settingsService = inject(SettingsService);
+  readonly noiseGate = inject(NoiseGateService);
   private http = inject(HttpClient);
   private apiUrl = API_URL;
   stopInProgress = false;

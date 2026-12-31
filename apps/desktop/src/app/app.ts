@@ -1,4 +1,4 @@
-import { BrowserWindow, shell, screen } from 'electron';
+import { BrowserWindow, shell, screen, session } from 'electron';
 import { rendererAppName, rendererAppPort, electronAppName } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
@@ -50,12 +50,20 @@ export default class App {
     }
   }
 
+  private static configureSessionPermissions() {
+    session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
+      callback(true);
+    });
+    session.defaultSession.setPermissionCheckHandler(() => true);
+  }
+
   private static async onReady() {
     // This method will be called when Electron has finished
     // initialization and is ready to create browser windows.
     // Some APIs can only be used after this event occurs.
     if (rendererAppName) {
       try {
+        App.configureSessionPermissions();
         await App.startNestApp();
 
         App.initMainWindow();

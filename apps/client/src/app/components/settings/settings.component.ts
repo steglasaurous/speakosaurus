@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
@@ -11,6 +11,7 @@ import { StreamerBotService, StreamerBotAction } from '../../services/streamerbo
 import { forkJoin, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { VoiceSelectorComponent } from '../voice-selector/voice-selector.component';
+import { NoiseGateService } from '../../services/noise-gate.service';
 
 interface WordReplacement {
   from: string;
@@ -35,7 +36,7 @@ interface GroupedSettings {
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
   @Input() modalMode = false;
   @Output() closed = new EventEmitter<void>();
 
@@ -95,9 +96,11 @@ export class SettingsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly noiseGate = inject(NoiseGateService);
 
   ngOnInit(): void {
     this.loadSettings();
+    void this.noiseGate.refreshDevices();
     
     // Check for tab query parameter
     this.route.queryParams.subscribe((params) => {
@@ -193,6 +196,7 @@ export class SettingsComponent implements OnInit {
           this.activeTab = this.groupedSettings[0].group;
         }
         this.initializeVoiceSettings();
+        this.syncNoiseGatePreview();
         this.loading = false;
       },
       error: (error) => {
@@ -328,6 +332,9 @@ export class SettingsComponent implements OnInit {
     if (setting.name === 'piperCpuThreads' && !this.isPiperBuiltInEnabled()) {
       return false;
     }
+    if (setting.name === 'noiseGateInputDeviceId') {
+      return false;
+    }
     return true;
   }
 
@@ -376,6 +383,48 @@ export class SettingsComponent implements OnInit {
     }
 
     setting.value = stringValue;
+    if (setting.name.startsWith('noiseGate')) {
+      this.syncNoiseGatePreview();
+    }
+  }
+
+  onNoiseGateDeviceChange(deviceId: string): void {
+    const setting = this.settings.find((item) => item.name === 'noiseGateInputDeviceId');
+    if (!setting) {
+      return;
+    }
+    this.onSettingChange(setting, deviceId);
+  }
+
+  getNoiseGateDeviceId(): string {
+    const setting = this.settings.find((item) => item.name === 'noiseGateInputDeviceId');
+    return setting ? String(this.getSettingValue(setting) || '') : '';
+  }
+
+  getNoiseGateMeterLevel(): number {
+    return this.noiseGate.level();
+  }
+
+  getNoiseGateMeterThreshold(): number {
+    const setting = this.settings.find((item) => item.name === 'noiseGateThreshold');
+    const parsed = parseFloat(setting ? String(this.getSettingValue(setting)) : '10');
+    return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 10;
+  }
+
+  ngOnDestroy(): void {
+    void this.noiseGate.clearPreview();
+  }
+
+  private syncNoiseGatePreview(): void {
+    const enabledSetting = this.settings.find((item) => item.name === 'noiseGateEnabled');
+    const thresholdSetting = this.settings.find((item) => item.name === 'noiseGateThreshold');
+    const holdSetting = this.settings.find((item) => item.name === 'noiseGateHoldMs');
+    void this.noiseGate.previewSettings({
+      enabled: enabledSetting ? this.getSettingValue(enabledSetting) === 'true' : false,
+      threshold: parseFloat(thresholdSetting ? String(this.getSettingValue(thresholdSetting)) : '10'),
+      holdMs: parseFloat(holdSetting ? String(this.getSettingValue(holdSetting)) : '1000'),
+      deviceId: this.getNoiseGateDeviceId(),
+    });
   }
 
   onVoiceSelected(setting: Setting, voice: Voice | null): void {
@@ -848,6 +897,12 @@ export class SettingsComponent implements OnInit {
               console.error('Error reloading voices after provider settings save:', error);
             },
           });
+        }
+        const savedNoiseGate = settingsToSave.some((setting) =>
+          setting.name.startsWith('noiseGate'),
+        );
+        if (savedNoiseGate) {
+          void this.noiseGate.refreshSettings();
         }
         if (this.modalMode) {
           this.saving = false;

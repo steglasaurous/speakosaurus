@@ -22,6 +22,10 @@ export enum Setting {
   CHAT_MESSAGE_PREFIX_OMIT_SAME_USER = 'chatMessagePrefixOmitSameUser',
   CHAT_MESSAGE_PREFIX_OMIT_SAME_USER_TIMEOUT = 'chatMessagePrefixOmitSameUserTimeout',
   PAUSE_BETWEEN_MESSAGES_MS = 'pauseBetweenMessagesMs',
+  NOISE_GATE_ENABLED = 'noiseGateEnabled',
+  NOISE_GATE_THRESHOLD = 'noiseGateThreshold',
+  NOISE_GATE_HOLD_MS = 'noiseGateHoldMs',
+  NOISE_GATE_INPUT_DEVICE_ID = 'noiseGateInputDeviceId',
   STREAMERBOT_WEBSOCKET_URL = 'streamerbotWebsocketUrl',
   ELEVENLABS_ENABLED = 'elevenLabsEnabled',
   ELEVENLABS_API_KEY = 'elevenLabsApiKey',
@@ -255,6 +259,47 @@ export class SettingsService {
       description: 'How long to pause between playing messages in milliseconds',
       type: SettingType.NUMBER,
       default: '1', // Set to 1ms which seems reasonable for most cases
+    },
+    {
+      name: Setting.NOISE_GATE_ENABLED,
+      displayName: 'Enabled',
+      group: SettingGroup.GENERAL,
+      subGroup: 'Noise Gate',
+      subGroupDescription:
+        '<p>When enabled, Speakosaurus listens to the selected microphone and holds the next TTS message until the mic stays at or below the threshold for the quiet hold time. The currently playing message is allowed to finish.</p>',
+      description: 'Hold the next TTS message while the microphone is above the threshold',
+      type: SettingType.BOOLEAN,
+      default: 'false',
+      subGroupToggle: true,
+    },
+    {
+      name: Setting.NOISE_GATE_THRESHOLD,
+      displayName: 'Mic Threshold',
+      group: SettingGroup.GENERAL,
+      subGroup: 'Noise Gate',
+      description:
+        'Mic level from 0 to 100 that counts as loud. The next TTS message waits until the mic stays at or below this level. Use the live meter to match your speaking volume and room noise.',
+      type: SettingType.NUMBER,
+      default: '10',
+    },
+    {
+      name: Setting.NOISE_GATE_HOLD_MS,
+      displayName: 'Quiet Hold Time',
+      group: SettingGroup.GENERAL,
+      subGroup: 'Noise Gate',
+      description:
+        'How long the mic must stay at or below the threshold before the next TTS message plays, in milliseconds. Defaults to 1000 (1 second).',
+      type: SettingType.NUMBER,
+      default: '1000',
+    },
+    {
+      name: Setting.NOISE_GATE_INPUT_DEVICE_ID,
+      displayName: 'Microphone',
+      group: SettingGroup.GENERAL,
+      subGroup: 'Noise Gate',
+      description: 'Microphone used to measure input level. Leave as system default unless you use a specific mic.',
+      type: SettingType.STRING,
+      default: '',
     },
     {
       name: Setting.ELEVENLABS_ENABLED,

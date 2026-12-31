@@ -474,6 +474,50 @@
                     </div>
                   }
                 }
+                @if (subGroup.subGroup === 'Noise Gate') {
+                  <div class="setting-item">
+                    <div class="setting-header">
+                      <label for="setting-noiseGateInputDeviceId" class="setting-label">Microphone</label>
+                    </div>
+                    <p class="setting-description">Microphone used to measure input level. Leave as system default unless you use a specific mic.</p>
+                    <div class="form-group">
+                      <select
+                        id="setting-noiseGateInputDeviceId"
+                        class="form-select"
+                        [ngModel]="getNoiseGateDeviceId()"
+                        (ngModelChange)="onNoiseGateDeviceChange($event)"
+                        >
+                        <option value="">System default</option>
+                        @for (device of noiseGate.devices(); track device.deviceId) {
+                          <option [value]="device.deviceId">
+                            {{ device.label || 'Microphone' }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  <div class="setting-item">
+                    <div class="setting-header">
+                      <span class="setting-label">Mic level</span>
+                    </div>
+                    <p class="setting-description">Live input level. The marker shows the current threshold.</p>
+                    @if (noiseGate.error()) {
+                      <p class="noise-gate-error">{{ noiseGate.error() }}</p>
+                    } @else {
+                      <div class="noise-gate-meter" aria-hidden="true">
+                        <div
+                          class="noise-gate-meter-fill"
+                          [class.over-threshold]="getNoiseGateMeterLevel() > getNoiseGateMeterThreshold()"
+                          [style.width.%]="getNoiseGateMeterLevel()"
+                          ></div>
+                        <div
+                          class="noise-gate-meter-threshold"
+                          [style.left.%]="getNoiseGateMeterThreshold()"
+                          ></div>
+                      </div>
+                    }
+                  </div>
+                }
               }
             </div>
           }

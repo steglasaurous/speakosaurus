@@ -1,5 +1,6 @@
 import { inject, Injectable, NgZone, OnDestroy } from '@angular/core';
 import { SettingsService } from './settings.service';
+import { NoiseGateService } from './noise-gate.service';
 
 export interface AudioPlayData {
   base64: string;
@@ -53,6 +54,8 @@ export class AudioService implements OnDestroy {
   private audioResumeListener: (() => void) | null = null;
   private ngZone = inject(NgZone);
   private settingsService = inject(SettingsService);
+  private noiseGateService = inject(NoiseGateService);
+  private playbackGeneration = 0;
   constructor() {
     this.initializeAudioContext();
     this.setupIpcListener();
@@ -165,6 +168,8 @@ export class AudioService implements OnDestroy {
    */
   private stopAllPlayback(): void {
     // Clear pending queue and stop any future processing.
+    this.playbackGeneration++;
+    this.noiseGateService.cancelWait();
     this.audioQueue = [];
     this.isPlaying = false;
 
@@ -198,6 +203,23 @@ export class AudioService implements OnDestroy {
     }
 
     this.isPlaying = true;
+    const generation = this.playbackGeneration;
+    const gateReleased = await this.noiseGateService.waitUntilQuiet(
+      () =>
+        this.paused ||
+        this.audioQueue.length === 0 ||
+        generation !== this.playbackGeneration,
+    );
+    if (
+      !gateReleased ||
+      this.paused ||
+      this.audioQueue.length === 0 ||
+      generation !== this.playbackGeneration
+    ) {
+      this.isPlaying = false;
+      return;
+    }
+
     const audioData = this.audioQueue.shift();
 
     if (!audioData) {
